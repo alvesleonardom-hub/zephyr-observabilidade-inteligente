@@ -6,6 +6,8 @@ Sistema de monitoramento e apoio operacional para automações low-code, constru
 > Autor: Leonardo Alves.
 > A Zephyr Tecnologia, seus clientes e fornecedores são fictícios.
 
+📄 **Documento teórico:** [Observabilidade_Inteligente_Leonardo_Alves.pdf](docs/Observabilidade_Inteligente_Leonardo_Alves.pdf)
+
 ---
 
 ## 1. Problema
