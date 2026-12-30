@@ -1,0 +1,182 @@
+{
+  "name": "03 - Servidor MCP Zephyr",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "bearerAuth",
+        "path": "zephyr-operacoes"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "61dc6296-453c-45bf-9987-339dd135f625",
+      "name": "MCP Server Trigger",
+      "webhookId": "7045073b-b7a9-4ddf-a28b-49e0832e3b03",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta os registros de execução dos fluxos da Zephyr. Retorna o resumo por fluxo (execuções, falhas, taxa de sucesso, último sucesso) e as últimas falhas com código de erro, cliente e horário. Use para investigar problemas ou verificar a saúde dos fluxos.",
+        "method": "POST",
+        "url": "https://SEU_PROJETO.supabase.co/rest/v1/rpc/resumo_execucoes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "p_fluxo",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', `Código do fluxo, por exemplo WF-01. Deixe vazio para todos.`, 'string') }}"
+            },
+            {
+              "name": "p_horas",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', `Janela de tempo em horas. Padrão 24.`, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -32,
+        144
+      ],
+      "id": "85e3c682-38e7-47a9-9de9-d1c1d1cfeff9",
+      "name": "consultar_execucoes",
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta o serviço de status dos fornecedores externos (PagaFácil, NexoERP, ZapLink, MercaHub). Retorna se cada um está operacional, degradado ou fora do ar. Use para saber se uma falha é causada pelo fornecedor ou pela Zephyr.",
+        "url": "http://localhost:5678/webhook/status-fornecedores",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        96,
+        208
+      ],
+      "id": "e9b73c53-6d00-4d9b-a458-f470539180e2",
+      "name": "consultar_status_fornecedor"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca no histórico de incidentes já resolvidos os casos mais parecidos com o problema descrito. Retorna sintoma, causa raiz, solução aplicada e tempo de resolução. Use para descobrir se uma falha já aconteceu antes e como foi resolvida.",
+        "tableName": {
+          "__rl": true,
+          "value": "kb_incidentes",
+          "mode": "list",
+          "cachedResultName": "kb_incidentes"
+        },
+        "options": {
+          "queryName": "match_kb_incidentes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        288,
+        176
+      ],
+      "id": "e88c61ff-dc72-4dd6-9abf-d1d92bf35489",
+      "name": "buscar_incidentes_semelhantes",
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        288,
+        320
+      ],
+      "id": "5c2d052d-b0a0-4956-b6c6-5f7c5c3ed619",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "consultar_execucoes": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_status_fornecedor": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_incidentes_semelhantes": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "buscar_incidentes_semelhantes",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

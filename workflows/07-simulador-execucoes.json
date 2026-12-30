@@ -1,0 +1,91 @@
+{
+  "name": "07 - Simulador de execuções",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5341d39c-6d51-4012-8d33-4e0d17f83a16",
+      "name": "A cada hora"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mude para true para simular a renovação do token do PagaFácil\n// (o WF-01 volta a funcionar e o problema \"se resolve\").\nconst TOKEN_PAGAFACIL_VALIDO = false;\n\nconst sorteio = (min, max) => Math.floor(min + Math.random() * (max - min));\nconst par = new Date().getHours() % 2 === 0;\nconst agora = new Date().toISOString();\n\nfunction execucao(fluxo_codigo, fluxo_nome, cliente, fornecedor, erro, mensagem, itens, duracao_ms) {\n  return { json: {\n    fluxo_codigo, fluxo_nome, cliente, fornecedor,\n    status: erro ? 'erro' : 'sucesso',\n    codigo_erro: erro, mensagem, itens, duracao_ms,\n    iniciado_em: agora, origem_registro: 'simulador'\n  } };\n}\n\nconst r = Math.random();\nreturn [\n  TOKEN_PAGAFACIL_VALIDO\n    ? execucao('WF-01', 'Emissão de Boletos', par ? 'Rede Aurora Farmácias' : 'Casa Ventura Materiais', 'PagaFácil', null, null, sorteio(5, 40), sorteio(2500, 6000))\n    : execucao('WF-01', 'Emissão de Boletos', par ? 'Rede Aurora Farmácias' : 'Casa Ventura Materiais', 'PagaFácil', 'PGF-401', '401 Unauthorized: token de API inválido ou expirado', sorteio(5, 40), sorteio(700, 900)),\n  Math.random() < 0.25\n    ? execucao('WF-02', 'Sincronização de Pedidos com ERP', par ? 'Casa Ventura Materiais' : 'Ótica Lumen', 'NexoERP', 'NXO-TIMEOUT', 'Tempo limite de 30000 ms excedido aguardando resposta da API NexoERP', sorteio(5, 60), sorteio(30000, 30600))\n    : execucao('WF-02', 'Sincronização de Pedidos com ERP', par ? 'Casa Ventura Materiais' : 'Ótica Lumen', 'NexoERP', null, null, sorteio(5, 60), sorteio(1500, 9000)),\n  execucao('WF-03', 'Confirmação de Pedidos por WhatsApp', par ? 'Ótica Lumen' : 'Rede Aurora Farmácias', 'ZapLink', null, null, sorteio(10, 80), sorteio(1200, 3500)),\n  Math.random() < 0.10\n    ? execucao('WF-04', 'Integração com Marketplace', 'Doce Trigo Padaria', 'MercaHub', 'MKH-500', '500 Internal Server Error: falha em estoque_sync', sorteio(20, 120), sorteio(3000, 9000))\n    : execucao('WF-04', 'Integração com Marketplace', 'Doce Trigo Padaria', 'MercaHub', null, null, sorteio(20, 120), sorteio(3000, 9000)),\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4b0e9384-103b-45d3-9e17-f457fb07ea0f",
+      "name": "Gerar execuções"
+    },
+    {
+      "parameters": {
+        "tableId": "execucoes",
+        "dataToSend": "autoMapInputData"
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d5af9e62-0286-4ed5-b56a-3e5bcfa9b958",
+      "name": "Gravar execuções",
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "A cada hora": {
+      "main": [
+        [
+          {
+            "node": "Gerar execuções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar execuções": {
+      "main": [
+        [
+          {
+            "node": "Gravar execuções",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

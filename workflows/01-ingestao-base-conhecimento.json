@@ -1,0 +1,373 @@
+{
+  "name": "01 - Ingestão da Base de Conhecimento",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5f7b5883-346d-4fc5-b16a-0cb3fed42148",
+      "name": "Executar ingestão"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "c10d7859-f24f-4ef7-be3b-a78785659582",
+      "name": "Baixar arquivo",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "kb_documentos",
+          "mode": "list",
+          "cachedResultName": "kb_documentos"
+        },
+        "options": {
+          "queryName": "match_kb_documentos"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        640,
+        0
+      ],
+      "id": "d7ca0eb3-71dc-4eb3-b55d-760cb966479d",
+      "name": "Gravar em kb_documentos",
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        176
+      ],
+      "id": "5d97ef7b-5a08-48ec-8270-f97819123260",
+      "name": "Embeddings (documentos)",
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "textLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fonte",
+                "value": "={{ $('Buscar documentos').item.json.name }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        160
+      ],
+      "id": "33045634-94cf-4d44-8bb4-24d86fecc919",
+      "name": "Carregar documento"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "ID_DA_PASTA_BASE_DE_CONHECIMENTO",
+            "mode": "id"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "12607da6-cf5a-4bfc-a492-dc1b89892f62",
+      "name": "Buscar documentos",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 150,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        784,
+        368
+      ],
+      "id": "2e0b15f1-d2d4-4427-8997-7bae1cf3b06d",
+      "name": "Dividir texto"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "ID_DA_PLANILHA_INCIDENTES_ZEPHYR",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "incidentes_historicos",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        16,
+        288
+      ],
+      "id": "b16580c8-7512-4735-9f30-d201bc40eb47",
+      "name": "Ler incidentes",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "kb_incidentes",
+          "mode": "list",
+          "cachedResultName": "kb_incidentes"
+        },
+        "options": {
+          "queryName": "match_kb_incidentes"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        288
+      ],
+      "id": "a37eae13-c816-4e4c-b6f8-c72f59148897",
+      "name": "Gravar em kb_incidentes",
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        448
+      ],
+      "id": "004e89d7-ccb0-48d5-acd1-186978fc331d",
+      "name": "Embeddings (incidentes)",
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "=Incidente {{ $json.id_incidente }}, aberto em {{ $json.data_abertura }}. Fluxo: {{ $json.fluxo }}. Cliente: {{ $json.cliente }}. Fornecedor: {{ $json.fornecedor }}. Código de erro: {{ $json.codigo_erro }}. Gravidade: {{ $json.gravidade }}. Sintoma: {{ $json.sintoma }}. Causa raiz: {{ $json.causa_raiz }}. Solução aplicada: {{ $json.solucao_aplicada }}. Tempo de resolução: {{ $json.tempo_resolucao_horas }} horas. Responsável: {{ $json.responsavel }}.",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "id_incidente",
+                "value": "={{ $json.id_incidente }}"
+              },
+              {
+                "name": "codigo_erro",
+                "value": "={{ $json.codigo_erro }}"
+              },
+              {
+                "name": "fluxo",
+                "value": "={{ $json.fluxo }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        448
+      ],
+      "id": "54cc8d61-566d-4653-9cc1-6f6051953895",
+      "name": "Carregar incidente"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Executar ingestão": {
+      "main": [
+        [
+          {
+            "node": "Buscar documentos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Ler incidentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar arquivo": {
+      "main": [
+        [
+          {
+            "node": "Gravar em kb_documentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (documentos)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Gravar em kb_documentos",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar documento": {
+      "ai_document": [
+        [
+          {
+            "node": "Gravar em kb_documentos",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar documentos": {
+      "main": [
+        [
+          {
+            "node": "Baixar arquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dividir texto": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Carregar documento",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler incidentes": {
+      "main": [
+        [
+          {
+            "node": "Gravar em kb_incidentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings (incidentes)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Gravar em kb_incidentes",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar incidente": {
+      "ai_document": [
+        [
+          {
+            "node": "Gravar em kb_incidentes",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,0 +1,93 @@
+{
+  "name": "02 - Status dos Fornecedores",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "status-fornecedores",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "eb58a8c8-ea33-4b5d-86a4-6bf86237ec4f",
+      "name": "Receber consulta",
+      "webhookId": "7b234439-3d61-43e5-bd74-083e89f94aa8"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "status_fornecedores",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4a74ecbb-514b-4366-8822-2c40f3707e67",
+      "name": "Ler status",
+      "credentials": {
+        "supabaseApi": {
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "73e9c3f1-9983-4177-87f6-792c1e6c9328",
+      "name": "Devolver status"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receber consulta": {
+      "main": [
+        [
+          {
+            "node": "Ler status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler status": {
+      "main": [
+        [
+          {
+            "node": "Devolver status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}
